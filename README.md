@@ -32,7 +32,7 @@ Other add-ons have to be ported: declare a `traincarts-addon` entrypoint in `fab
 #### Building
 `./gradlew build` writes the mod to `build/libs`. `./gradlew runGameTest` runs the in-game tests, `./gradlew productionGameTest` runs them with the built jar.
 
-#### **Join our discord server for help: [https://discord.gg/wvU2rFgSnw](https://discord.gg/wvU2rFgSnw)**
+#### **Join bergerkiller's discord server for help: [https://discord.gg/wvU2rFgSnw](https://discord.gg/wvU2rFgSnw)**
 
 ## [WIKI](https://wiki.traincarts.net/p/TrainCarts)
 Discover how to use this plugin over at [https://wiki.traincarts.net/p/TrainCarts](https://wiki.traincarts.net/p/TrainCarts)
