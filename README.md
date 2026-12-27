@@ -9,6 +9,7 @@ Trains in Minecraft! Automated metro networks, rollercoasters, gondolas, ski-lif
 <!-- rewrite modrinth https://www.spigotmc.org/resources/bkcommonlib.39590/ https://modrinth.com/plugin/bkcommonlib -->
 ### **Unofficial fabric port of TrainCarts, for Minecraft 26.3**
 BKCommonLib is included. Players can join with an unmodified client.
+- Disclaimer: This was ported entirely using Claude as a quick solution for migrating my personal building server to fabric. It is not a serious project and will likely not be maintained.
 
 #### Installation
 1. Install a [Fabric](https://fabricmc.net/use/server/) server for Minecraft 26.3 with Java 25 and Fabric Loader 0.20.1 or newer
