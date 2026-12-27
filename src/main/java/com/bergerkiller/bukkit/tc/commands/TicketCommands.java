@@ -178,13 +178,13 @@ public class TicketCommands {
               final @Argument(value="players", suggestions="targetplayer") String[] playerNames
     ) {
         // Retrieve economy api, fail if none is available
-        net.milkbowl.vault.economy.Economy econ = plugin.getEconomy();
+        com.bergerkiller.bukkit.tc.utils.Economy econ = plugin.getEconomy();
         if (econ == null) {
-            sender.sendMessage(ChatColor.RED + "No Vault-compatible economy plugin is installed!");
+            sender.sendMessage(ChatColor.RED + "No economy is available on this server!");
             for (String playerName : playerNames) {
                 Player player = Util.findPlayer(sender, playerName);
                 if (player != null && player != sender) {
-                    sender.sendMessage(ChatColor.RED + "Failed to buy ticket: no vault-compatible economy plugin is installed!");
+                    sender.sendMessage(ChatColor.RED + "Failed to buy ticket: no economy is available on this server!");
                 }
             }
             return;
@@ -200,15 +200,13 @@ public class TicketCommands {
             Player player = Util.findPlayer(sender, playerName);
             if (player != null) {
                 //TODO: Do we actually need to check user has the amount of money required
-                if (!econ.has(player, player.getWorld().getName(), price)) {
+                if (!econ.has(player, price)) {
                     Localization.TICKET_BUYFAIL.message(player, TrainCarts.getCurrencyText(price));
                     continue;
                 }
 
-                // Charge money using Vault economy api
-                // TODO: Is the response check required? Added just in case.
-                net.milkbowl.vault.economy.EconomyResponse resp = econ.withdrawPlayer(player, player.getWorld().getName(), price);
-                if (resp.type != net.milkbowl.vault.economy.EconomyResponse.ResponseType.SUCCESS) {
+                // Charge money
+                if (!econ.withdrawPlayer(player, price)) {
                     Localization.TICKET_BUYFAIL.message(player, TrainCarts.getCurrencyText(price));
                     continue;
                 }

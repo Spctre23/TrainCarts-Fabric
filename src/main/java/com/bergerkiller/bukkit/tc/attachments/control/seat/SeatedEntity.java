@@ -3,7 +3,6 @@ package com.bergerkiller.bukkit.tc.attachments.control.seat;
 import java.util.function.Function;
 
 import com.bergerkiller.bukkit.common.utils.CommonUtil;
-import com.bergerkiller.bukkit.neznamytabnametaghider.TabNameTagHider;
 import com.bergerkiller.generated.net.minecraft.network.protocol.game.ClientboundUpdateAttributesPacketHandle;
 import com.bergerkiller.generated.net.minecraft.world.entity.LivingEntityHandle;
 import com.bergerkiller.generated.net.minecraft.world.entity.decoration.ArmorStandHandle;
@@ -50,9 +49,6 @@ public abstract class SeatedEntity {
     // This is the case when it is displayed in first-person, as a third-person view mode
     // This is set/unset when makeVisibleFirstPerson and makeHiddenFirstPerson are called.
     private boolean madeVisibleInFirstPerson = false;
-
-    // Used to hide & restore custom TAB plugin nametags
-    private TabNameTagHider.TabPlayerNameTagHider tabNameTagHider = null;
 
     public SeatedEntity(CartAttachmentSeat seat) {
         this.seat = seat;
@@ -145,25 +141,11 @@ public abstract class SeatedEntity {
      * @param entity
      */
     public final void setEntity(Entity entity) {
-        // Restore nametag if one was hidden
-        if (this.tabNameTagHider != null) {
-            this.tabNameTagHider.show();
-            this.tabNameTagHider = null;
-        }
-
         // Update entity
         if (this.entity != entity) {
             this.tickEntered = (entity == null) ? -1 : CommonUtil.getServerTicks();
         }
         this.entity = entity;
-
-        // Hide if view mode is no-nametag
-        if (entity instanceof Player && this.getDisplayMode() == DisplayMode.NO_NAMETAG) {
-            this.tabNameTagHider = seat.getPlugin().getTabNameHider((Player) entity);
-            if (this.tabNameTagHider != null) {
-                this.tabNameTagHider.hide();
-            }
-        }
 
         this.updateMode(true);
     }

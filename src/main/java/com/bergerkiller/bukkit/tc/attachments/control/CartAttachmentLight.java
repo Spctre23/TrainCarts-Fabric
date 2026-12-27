@@ -5,12 +5,10 @@ import org.bukkit.util.Vector;
 
 import com.bergerkiller.bukkit.common.bases.IntVector3;
 import com.bergerkiller.bukkit.common.config.ConfigurationNode;
-import com.bergerkiller.bukkit.common.map.MapColorPalette;
 import com.bergerkiller.bukkit.common.map.MapEventPropagation;
 import com.bergerkiller.bukkit.common.map.MapTexture;
 import com.bergerkiller.bukkit.common.map.widgets.MapWidgetButton;
 import com.bergerkiller.bukkit.common.map.widgets.MapWidgetTabView;
-import com.bergerkiller.bukkit.common.map.widgets.MapWidgetText;
 import com.bergerkiller.bukkit.common.resources.SoundEffect;
 import com.bergerkiller.bukkit.tc.TrainCarts;
 import com.bergerkiller.bukkit.tc.attachments.api.Attachment;
@@ -110,16 +108,6 @@ public class CartAttachmentLight extends CartAttachment {
                     sendStatusChange(MapEventPropagation.DOWNSTREAM, "changed");
                 }
             }).setBounds(0, 30, 100, 16);
-
-            tab.addWidget(new MapWidgetText() { // LightAPI disclaimer
-                @Override
-                public void onAttached() {
-                    super.onAttached();
-                    this.setText("Powered by LightAPI");
-                    this.setColor(MapColorPalette.getColor(0, 1, 79));
-                    this.setShadowColor(MapColorPalette.getColor(0, 0, 220));
-                }
-            }).setBounds(0, 74, 100, 10);
         }
     };
 

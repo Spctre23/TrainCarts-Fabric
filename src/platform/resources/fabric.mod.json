@@ -1,0 +1,26 @@
+{
+  "schemaVersion": 1,
+  "id": "traincarts",
+  "version": "${version}",
+  "provides": ["traincarts-addon-api"],
+  "name": "TrainCarts",
+  "description": "Trains made of minecarts, with adjustable properties, sign actions, attachments and more. Server-side only: players can join with an unmodified client.",
+  "authors": ["bergerkiller", "lenis0012", "timstans", "bubba1234119", "KamikazePlatypus", "mg_1999", "Friwi", "kpaulisse"],
+  "contact": {
+    "homepage": "https://wiki.traincarts.net/p/TrainCarts",
+    "sources": "https://github.com/bergerhealer/TrainCarts"
+  },
+  "license": "MIT",
+  "environment": "server",
+  "entrypoints": {
+    "main": ["com.bergerkiller.bukkit.tc.fabric.TrainCartsMod"]
+  },
+  "mixins": ["traincarts.mixins.json"],
+  "accessWidener": "traincarts.classtweaker",
+  "depends": {
+    "fabricloader": ">=0.20.1",
+    "minecraft": "26.3",
+    "java": ">=25",
+    "fabric-api": "*"
+  }
+}

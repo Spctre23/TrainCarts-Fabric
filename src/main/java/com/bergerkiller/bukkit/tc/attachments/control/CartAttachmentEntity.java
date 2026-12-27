@@ -463,8 +463,8 @@ public class CartAttachmentEntity extends CartAttachment implements Attachment.I
 
         switch (entityType) {
         case PAINTING:
-        case FISHING_HOOK:
-        case LIGHTNING:
+        case FISHING_BOBBER:
+        case LIGHTNING_BOLT:
         case PLAYER:
         case EXPERIENCE_ORB:
         case UNKNOWN:

@@ -1,0 +1,32 @@
+package org.bukkit;
+
+/** World effects ('level events') that can be played to nearby players */
+public enum Effect {
+    CLICK2(1000), CLICK1(1001), BOW_FIRE(1002), DOOR_TOGGLE(1006), IRON_DOOR_TOGGLE(1005), TRAPDOOR_TOGGLE(1007), IRON_TRAPDOOR_TOGGLE(1037),
+    FENCE_GATE_TOGGLE(1008), DOOR_CLOSE(1012), EXTINGUISH(1009), RECORD_PLAY(1010), GHAST_SHRIEK(1015), GHAST_SHOOT(1016),
+    BLAZE_SHOOT(1018), ZOMBIE_CHEW_WOODEN_DOOR(1019), ZOMBIE_CHEW_IRON_DOOR(1020), ZOMBIE_DESTROY_DOOR(1021), SMOKE(2000),
+    STEP_SOUND(2001), POTION_BREAK(2002), ENDER_SIGNAL(2003), MOBSPAWNER_FLAMES(2004), VILLAGER_PLANT_GROW(1505),
+    BREWING_STAND_BREW(1035), CHORUS_FLOWER_GROW(1033), CHORUS_FLOWER_DEATH(1034), PORTAL_TRAVEL(1032), ENDEREYE_LAUNCH(1003),
+    FIREWORK_SHOOT(1004), DRAGON_BREATH(2006), ANVIL_BREAK(1029), ANVIL_USE(1030), ANVIL_LAND(1031), ENDERDRAGON_SHOOT(1017),
+    WITHER_BREAK_BLOCK(1022), WITHER_SHOOT(1024), ZOMBIE_INFECT(1026), ZOMBIE_CONVERTED_VILLAGER(1027), BAT_TAKEOFF(1025),
+    END_GATEWAY_SPAWN(3000), ENDERDRAGON_GROWL(3001), BONE_MEAL_USE(1505), END_PORTAL_FRAME_FILL(1503), GRINDSTONE_USE(1042);
+
+    private final int id;
+
+    Effect(int id) {
+        this.id = id;
+    }
+
+    public int getId() {
+        return id;
+    }
+
+    public static Effect getById(int id) {
+        for (Effect effect : values()) {
+            if (effect.id == id) {
+                return effect;
+            }
+        }
+        return null;
+    }
+}

@@ -6,7 +6,6 @@ import com.bergerkiller.bukkit.common.config.FileConfiguration;
 import com.bergerkiller.bukkit.common.utils.MaterialUtil;
 import com.bergerkiller.bukkit.common.utils.MathUtil;
 import com.bergerkiller.bukkit.common.utils.ParseUtil;
-import com.bergerkiller.bukkit.sl.API.Variables;
 import com.bergerkiller.bukkit.tc.controller.MinecartMember;
 import com.bergerkiller.bukkit.tc.utils.TimeDurationFormat;
 
@@ -16,6 +15,7 @@ import org.bukkit.block.Sign;
 import org.bukkit.entity.Player;
 
 import java.util.HashMap;
+import java.util.function.BiConsumer;
 import java.util.logging.Level;
 
 public class ArrivalSigns {
@@ -23,6 +23,28 @@ public class ArrivalSigns {
     private static BlockMap<TimeCalculation> timeCalculations = new BlockMap<>();
     private static TimeDurationFormat timeFormat = new TimeDurationFormat("HH:mm:ss");
     private static Task updateTask;
+    private static Task displayTask;
+    private static BiConsumer<String, String> variableSetter;
+
+    /**
+     * Sets what shows the arrival times to players, such as a mod that displays variables on signs.
+     * Trigger signs do nothing when this is not set.
+     *
+     * @param setter Called with the name and new value of a variable when it changes, null to disable
+     */
+    public static void setVariableSetter(BiConsumer<String, String> setter) {
+        variableSetter = setter;
+        Task.stop(displayTask);
+        displayTask = null;
+        if (setter != null) {
+            displayTask = new Task(TrainCarts.plugin) {
+                @Override
+                public void run() {
+                    updateAll();
+                }
+            }.start(0, 10);
+        }
+    }
 
     public static TimeSign getTimer(String name) {
         return timerSigns.computeIfAbsent(name, new_timesign_name -> new TimeSign(new_timesign_name));
@@ -34,21 +56,21 @@ public class ArrivalSigns {
     }
 
     public static void trigger(Sign sign, MinecartMember<?> mm) {
-        if (!TrainCarts.plugin.isSignLinkEnabled()) return;
+        if (variableSetter == null) return;
         String name = Util.getCleanLine(sign, 2);
         String duration = Util.getCleanLine(sign, 3);
         if (name.isEmpty()) return;
         if (mm != null) {
-            Variables.get(name + 'N').set(mm.getGroup().getProperties().getDisplayName());
+            variableSetter.accept(name + 'N', mm.getGroup().getProperties().getDisplayName());
             if (mm.getProperties().hasDestination()) {
-                Variables.get(name + 'D').set(mm.getProperties().getDestination());
+                variableSetter.accept(name + 'D', mm.getProperties().getDestination());
             } else {
-                Variables.get(name + 'D').set("Unknown");
+                variableSetter.accept(name + 'D', "Unknown");
             }
 
             double speed = MathUtil.round(mm.getRealSpeed(), 2);
             speed = Math.min(speed, mm.getGroup().getProperties().getSpeedLimit());
-            Variables.get(name + 'V').set(Double.toString(speed));
+            variableSetter.accept(name + 'V', Double.toString(speed));
         }
         TimeSign t = getTimer(name);
         t.duration = ParseUtil.parseTime(duration);
@@ -98,6 +120,7 @@ public class ArrivalSigns {
     }
 
     public static void deinit() {
+        setVariableSetter(null);
         timerSigns.clear();
         timerSigns = null;
         timeCalculations.clear();
@@ -199,11 +222,11 @@ public class ArrivalSigns {
         }
 
         public boolean update() {
-            if (!TrainCarts.plugin.isSignLinkEnabled()) return false;
+            if (variableSetter == null) return false;
             //Calculate the time to display
             String dur = getDuration();
-            Variables.get(this.name).set(dur);
-            Variables.get(this.name + 'T').set(dur);
+            variableSetter.accept(this.name, dur);
+            variableSetter.accept(this.name + 'T', dur);
             if (dur.equals("00:00:00")) {
                 timerSigns.remove(this.name);
                 return false;

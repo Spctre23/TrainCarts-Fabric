@@ -7,7 +7,7 @@ import io.leangen.geantyref.TypeToken;
 import org.bukkit.Location;
 import org.bukkit.command.CommandSender;
 
-import org.incendo.cloud.bukkit.parser.location.LocationParser;
+import com.bergerkiller.bukkit.tc.fabric.command.LocationParser;
 import org.incendo.cloud.context.CommandContext;
 import org.incendo.cloud.context.CommandInput;
 import org.incendo.cloud.parser.ArgumentParseResult;
@@ -40,7 +40,7 @@ public class NearPosition {
         atSenderQueue.add("~");
         atSenderQueue.add("~");
         atSenderQueue.add("~");
-        ArgumentParseResult<Location> locationResult = new LocationParser<CommandSender>()
+        ArgumentParseResult<Location> locationResult = new LocationParser()
                 .parse(commandContext, CommandInput.of(atSenderQueue));
         if (locationResult.failure().isPresent()) {
             return ArgumentParseResult.failure(

@@ -8,11 +8,11 @@ Minecraft 中的火车！自动化地铁网络、过山车、游船、滑雪索�
 
 
 <!-- rewrite modrinth https://www.spigotmc.org/resources/bkcommonlib.39590/ https://modrinth.com/plugin/bkcommonlib -->
-### **此插件依赖 [BKCommonLib](https://www.spigotmc.org/resources/bkcommonlib.39590/)**
+### **这是 TrainCarts 的 Fabric 版本：适用于 Minecraft 26.3 的纯服务端模组**
+已内置 BKCommonLib，玩家可使用未修改的客户端加入。需要 Java 25、Fabric Loader 0.20.1 或更高版本以及 [Fabric API](https://modrinth.com/mod/fabric-api)。
+将两个 jar 文件放入 `mods` 文件夹即可，配置位于 `config/Train_Carts`。不支持 Bukkit/Spigot/Paper 插件及附属插件，但 TC-Coasters 有 Fabric 版本，可一同放入 `mods` 文件夹。详见[英文说明](./README.md)。
 
 #### **加入Discord服务器获取帮助：[https://discord.gg/wvU2rFgSnw](https://discord.gg/wvU2rFgSnw)**
-
-##### 请勿使用非常旧的 Minecraft 版本。TrainCarts 和 BKCommonLib 的最新版本会向下兼容较旧的 Minecraft 版本。
 
 ## [维基](https://wiki.traincarts.net/p/TrainCarts/zh)
 查看 [https://wiki.traincarts.net/p/TrainCarts](https://wiki.traincarts.net/p/TrainCarts/zh) 了解插件用法
@@ -71,7 +71,7 @@ assets/traincarts/saved_train_properties/tcdemo.yml 中的已保存列车配置�
 当资源包在 _server.properties_ 中配置时，_TrainCarts_ 会自动检测此文件，并将文件中的列车添加到 _/savedtrain list_ 中。
 
 若此机制由于某种原因无法工作（如您正在合并资源包）
-1. 请自行提取 tcdemo.yml 并将其放置在 <code>plugins/Train_Carts/savedTrainModules/tcdemo.yml</code> 处。
+1. 请自行提取 tcdemo.yml 并将其放置在 <code>config/Train_Carts/savedTrainModules/tcdemo.yml</code> 处。
 2. 执行 <code>/train globalconfig reload --savedtrainproperties</code>
 
 通常您无需这样做。

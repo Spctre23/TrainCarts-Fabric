@@ -148,18 +148,11 @@ public class TCListener implements Listener {
     @EventHandler(priority = EventPriority.MONITOR, ignoreCancelled = true)
     public void onWorldUnload(WorldUnloadEvent event) {
         plugin.getOfflineGroups().unloadWorld(event.getWorld());
-        if (Bukkit.getPluginManager().isPluginEnabled("LightAPI")) {
-            disableLightAPIWorld(event.getWorld());
-        }
+        LightAPIController.disableWorld(event.getWorld());
 
         // Memory cleanup
         TCConfig.enabledWorlds.onWorldUnloaded(event.getWorld());
         TCConfig.disabledWorlds.onWorldUnloaded(event.getWorld());
-    }
-
-    // Put in its own method to further avoid loading the class when LightAPI is not enabled
-    private static void disableLightAPIWorld(World world) {
-        LightAPIController.disableWorld(world);
     }
 
     @EventHandler(priority = EventPriority.MONITOR)

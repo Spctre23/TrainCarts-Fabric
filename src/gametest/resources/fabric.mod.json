@@ -1,0 +1,20 @@
+{
+  "schemaVersion": 1,
+  "id": "traincarts-gametest",
+  "version": "1.0.0",
+  "name": "TrainCarts Game Tests",
+  "environment": "*",
+  "entrypoints": {
+    "fabric-gametest": [
+      "com.bergerkiller.bukkit.tc.fabric.test.StartupTest",
+      "com.bergerkiller.bukkit.tc.fabric.test.TemplateTest",
+      "com.bergerkiller.bukkit.tc.fabric.test.TrainTest",
+      "com.bergerkiller.bukkit.tc.fabric.test.PlayerTest",
+      "com.bergerkiller.bukkit.tc.fabric.test.CoverageTest"
+    ]
+  },
+  "depends": {
+    "traincarts": "*",
+    "fabric-gametest-api-v1": "*"
+  }
+}

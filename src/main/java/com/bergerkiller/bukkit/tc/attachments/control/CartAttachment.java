@@ -115,6 +115,7 @@ public abstract class CartAttachment implements Attachment {
      * Register all default TrainCarts attachment types
      */
     public static void registerDefaultAttachments() {
+        AttachmentTypeRegistry.instance().register(CartAttachmentLight.TYPE);
         AttachmentTypeRegistry.instance().register(CartAttachmentEmpty.TYPE);
         AttachmentTypeRegistry.instance().register(CartAttachmentEntity.TYPE);
         AttachmentTypeRegistry.instance().register(CartAttachmentItem.TYPE);
@@ -135,7 +136,7 @@ public abstract class CartAttachment implements Attachment {
 
             // Requires WorldEdit to be loaded (not yet enabled, that's fine)
             // We assume that WorldEdit will also load up properly
-            if (Bukkit.getPluginManager().getPlugin("WorldEdit") != null) {
+            if (net.fabricmc.loader.api.FabricLoader.getInstance().isModLoaded("worldedit")) {
                 AttachmentTypeRegistry.instance().register(CartAttachmentSchematic.TYPE);
             }
         }

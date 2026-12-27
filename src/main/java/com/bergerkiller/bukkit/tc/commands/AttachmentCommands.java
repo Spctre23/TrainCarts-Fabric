@@ -21,7 +21,6 @@ import org.incendo.cloud.annotations.Argument;
 import org.incendo.cloud.annotations.Command;
 import org.incendo.cloud.annotations.CommandDescription;
 import org.incendo.cloud.annotations.Flag;
-import org.incendo.cloud.bukkit.data.ProtoItemStack;
 
 import java.util.Optional;
 
@@ -46,7 +45,7 @@ public class AttachmentCommands {
     private void trainCommandSetAttachmentItem(
             final CommandSender sender,
             final @Argument(value="attachment_name", parserName="trainItemDisplayAttachments") AttachmentsByName<Attachment.ItemDisplayAttachment> itemAttachments,
-            final @Argument("item") ProtoItemStack protoItem,
+            final @Argument("item") ItemStack item,
             final @Flag("sky-brightness") Integer skyBrightness,
             final @Flag("block-brightness") Integer blockBrightness,
             final @Flag("unset-brightness") boolean setUnsetBrightness
@@ -55,7 +54,6 @@ public class AttachmentCommands {
 
         Optional<Brightness> brightness = brightnessFromFlags(setUnsetBrightness, skyBrightness, blockBrightness);
 
-        final ItemStack item = protoItem.createItemStack(1);
         itemAttachments.attachments().forEach(a -> {
             a.setDisplayedItem(item);
             if (a instanceof BrightnessAdjustable) {
@@ -86,11 +84,10 @@ public class AttachmentCommands {
     private void cartCommandSetAttachmentItem(
             final CommandSender sender,
             final @Argument(value="attachment_name", parserName="cartItemDisplayAttachments") AttachmentsByName<Attachment.ItemDisplayAttachment> itemAttachments,
-            final @Argument("item") ProtoItemStack protoItem
+            final @Argument("item") ItemStack item
     ) {
         itemAttachments.validate();
 
-        final ItemStack item = protoItem.createItemStack(1);
         itemAttachments.attachments().forEach(a -> {
             a.setDisplayedItem(item);
         });

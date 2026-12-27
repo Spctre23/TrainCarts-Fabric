@@ -1,0 +1,31 @@
+{
+  "required": true,
+  "package": "com.bergerkiller.bukkit.tc.fabric.mixin",
+  "compatibilityLevel": "JAVA_25",
+  "mixins": [
+    "AbstractContainerMenuMixin",
+    "AbstractMinecartMixin",
+    "AnvilMenuMixin",
+    "BaseCommandBlockMixin",
+    "BlockItemMixin",
+    "BlockStateBaseMixin",
+    "ChunkHolderMixin",
+    "DedicatedServerMixin",
+    "EntityCallbacksMixin",
+    "EntityMixin",
+    "ItemCombinerMenuMixin",
+    "ItemFrameMixin",
+    "LevelMixin",
+    "LivingEntityMixin",
+    "MinecraftServerMixin",
+    "PersistentEntitySectionManagerMixin",
+    "ServerChunkCacheMixin",
+    "ServerGamePacketListenerImplMixin",
+    "ServerLevelMixin",
+    "ServerPlayerMixin",
+    "SignBlockEntityMixin",
+    "SignBlockMixin",
+    "VehicleEntityMixin"
+  ],
+  "injectors": { "defaultRequire": 1 }
+}

@@ -1,0 +1,35 @@
+package org.bukkit.craftbukkit;
+
+import net.minecraft.server.players.PlayerList;
+
+import com.bergerkiller.generated.net.minecraft.server.dedicated.DedicatedPlayerListHandle;
+
+import com.bergerkiller.generated.net.minecraft.server.MinecraftServerHandle;
+
+class CraftServer {
+    public org.bukkit.command.SimpleCommandMap getCommandMap();
+
+    public (DedicatedPlayerListHandle) net.minecraft.server.dedicated.DedicatedPlayerList getPlayerList() {
+        return (net.minecraft.server.dedicated.DedicatedPlayerList) instance.getHandle();
+    }
+
+#if version >= 1.14
+    public (MinecraftServerHandle) net.minecraft.server.MinecraftServer getServer();
+#else
+    public (MinecraftServerHandle) net.minecraft.server.MinecraftServer getServer();
+#endif
+
+    public java.io.File getPluginsDirectory() {
+        return net.fabricmc.loader.api.FabricLoader.getInstance().getConfigDir().toFile();
+    }
+
+    <code>
+    private static CraftServerHandle _instance = null;
+    public static CraftServerHandle instance() {
+        if (_instance == null) {
+            _instance = createHandle(org.bukkit.Bukkit.getServer());
+        }
+        return _instance;
+    }
+    </code>
+}

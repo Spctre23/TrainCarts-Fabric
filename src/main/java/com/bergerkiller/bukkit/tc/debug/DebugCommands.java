@@ -100,8 +100,9 @@ public class DebugCommands {
     @CommandDescription("Broadcasts a message when a vehicle enter is cancelled by a plugin")
     private void commandDebugEventVehicleEnter(
             final CommandSender sender,
-            final @Argument("enabled") boolean enabled
+            final @Argument("enabled") Boolean enabledArg
     ) {
+        final boolean enabled = enabledArg == null || enabledArg;
         sender.sendMessage(ChatColor.RED + "Vehicle enter debug mode: " + Localization.boolStr(enabled));
         if (enabled) {
             EventListenerHook.hook(VehicleEnterEvent.class, (listener, callEvent, event) -> {
@@ -130,8 +131,9 @@ public class DebugCommands {
     @CommandDescription("Broadcasts a message when a vehicle exit is cancelled by a plugin")
     private void commandDebugEventVehicleExit(
             final CommandSender sender,
-            final @Argument("enabled") boolean enabled
+            final @Argument("enabled") Boolean enabledArg
     ) {
+        final boolean enabled = enabledArg == null || enabledArg;
         sender.sendMessage(ChatColor.RED + "Vehicle exit debug mode: " + Localization.boolStr(enabled));
         if (enabled) {
             EventListenerHook.hook(VehicleExitEvent.class, (listener, callEvent, event) -> {

@@ -7,11 +7,32 @@
 Trains in Minecraft! Automated metro networks, rollercoasters, gondolas, ski-lifts or amusement park rides. TrainCarts does it all with support for custom models, animations, automation with signs and a large API that supports add-ons that can do even more!
 
 <!-- rewrite modrinth https://www.spigotmc.org/resources/bkcommonlib.39590/ https://modrinth.com/plugin/bkcommonlib -->
-### **This plugin requires [BKCommonLib](https://www.spigotmc.org/resources/bkcommonlib.39590/)**
+### **This is the Fabric version of TrainCarts: a server-side only mod for Minecraft 26.3**
+BKCommonLib is included. Players can join with an unmodified client.
+
+#### Installation
+1. Install a [Fabric](https://fabricmc.net/use/server/) server for Minecraft 26.3 with Java 25 and Fabric Loader 0.20.1 or newer
+2. Put [Fabric API](https://modrinth.com/mod/fabric-api) and the TrainCarts jar in the `mods` folder
+
+The configuration is stored in `config/Train_Carts` and `config/BKCommonLib`, in the same format as the plugin.
+Permissions use the Fabric permission API. Players without a permission set fall back to the defaults, where most features require operator.
+
+On a dedicated server the Minecraft client jar is downloaded from Mojang's servers, to display item and block models in the attachment editor.
+
+#### Not available on Fabric
+* Add-ons and other plugins made for Bukkit, Spigot or Paper. Of the add-ons listed below, only TC-Coasters and SignLink have a Fabric version
+* Integrations with TAB, Vault (paid tickets), Multiverse, MyWorlds, WorldGuard, LightAPI and ViaVersion. The Light attachment places light blocks instead; sky light is not supported
+* The view distance and tracking range properties, which require Paper
+
+#### Add-ons
+The Fabric versions of TC-Coasters and SignLink go in the `mods` folder, next to TrainCarts. When updating one of them, update the others as well.
+
+Other add-ons have to be ported: declare a `traincarts-addon` entrypoint in `fabric.mod.json` with a class that implements `com.bergerkiller.bukkit.tc.fabric.TrainCartsAddon`.
+
+#### Building
+`./gradlew build` writes the mod to `build/libs`. `./gradlew runGameTest` runs the in-game tests, `./gradlew productionGameTest` runs them with the built jar.
 
 #### **Join our discord server for help: [https://discord.gg/wvU2rFgSnw](https://discord.gg/wvU2rFgSnw)**
-
-##### Please do not use very old versions with older versions of Minecraft. The latest release of TrainCarts and BKCommonLib are **backwards-compatible** with older Minecraft versions.
 
 ## [WIKI](https://wiki.traincarts.net/p/TrainCarts)
 Discover how to use this plugin over at [https://wiki.traincarts.net/p/TrainCarts](https://wiki.traincarts.net/p/TrainCarts)
@@ -71,7 +92,7 @@ The pack zip file includes saved train configurations at _assets/traincarts/save
 When the resource pack is configured in _server.properties_ this file is automatically detected by TrainCarts and the trains inside are made available under _/savedtrain list_ and such.
 
 If for some reason this mechanism doesn't work (because you are merging resource packs or such):
-1. Extract this _tcdemo.yml_ yourself and place it at <code>plugins/Train_Carts/savedTrainModules/tcdemo.yml</code>
+1. Extract this _tcdemo.yml_ yourself and place it at <code>config/Train_Carts/savedTrainModules/tcdemo.yml</code>
 2. Run <code>/train globalconfig reload --savedtrainproperties</code>
 
 Normally you don't have to do this.
@@ -97,7 +118,7 @@ There are lots of other properties to change the train's behavior, and more are 
 * Banking, gravity and friction: create realistic rollercoaster rides, or turn it off entirely
 * Collision: change whether mobs enter automatically, or what happens when a player collides with a train
 * Player enter and exit: Whether players can get in or out of your train
-* Change view distance of the occupants (Paper server only)
+* Change view distance of the occupants (Paper server only, not available on Fabric)
 * Tags: tag a train and route it through the train network, or do special things to it along the way
 
 [➦Wiki](https://wiki.traincarts.net/p/TrainCarts/Signs/Property)

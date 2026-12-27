@@ -37,7 +37,7 @@ import com.bergerkiller.bukkit.tc.properties.TrainPropertiesStore;
 import org.checkerframework.checker.nullness.qual.NonNull;
 import org.incendo.cloud.Command.Builder;
 import org.incendo.cloud.annotations.BuilderModifier;
-import org.incendo.cloud.bukkit.parser.WorldParser;
+import com.bergerkiller.bukkit.tc.fabric.command.WorldParser;
 import org.incendo.cloud.component.CommandComponent;
 import org.incendo.cloud.context.CommandContext;
 import org.incendo.cloud.context.CommandInput;

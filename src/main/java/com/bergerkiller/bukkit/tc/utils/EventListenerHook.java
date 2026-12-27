@@ -1,14 +1,9 @@
 package com.bergerkiller.bukkit.tc.utils;
 
-import java.lang.reflect.Field;
-import java.util.EnumMap;
-import java.util.List;
-import java.util.ListIterator;
 import java.util.function.Consumer;
-import java.util.function.Function;
+import java.util.function.UnaryOperator;
 
 import org.bukkit.event.Event;
-import org.bukkit.event.EventPriority;
 import org.bukkit.event.HandlerList;
 import org.bukkit.plugin.RegisteredListener;
 
@@ -32,22 +27,10 @@ public class EventListenerHook {
                     + " has no HandlerList");
         }
 
-        // Retrieve the internal map storing the event listeners
-        EnumMap<EventPriority, List<RegisteredListener>> map;
-        try {
-            Field f = HandlerList.class.getDeclaredField("handlerslots");
-            boolean wasAccessible = f.isAccessible();
-            f.setAccessible(true);
-            map = CommonUtil.unsafeCast(f.get(handlerlist));
-            f.setAccessible(wasAccessible);
-        } catch (Throwable t) {
-            throw new RuntimeException("Failed to modify HandlerList", t);
-        }
-
         // Create a mutator for the RegisteredListener objects
         // When a listener is set, hook each listener and handle it
         // When no listener is set,
-        Function<RegisteredListener, RegisteredListener> mutator;
+        UnaryOperator<RegisteredListener> mutator;
         if (handler != null) {
             final Hook hook = new Hook(handler);
             mutator = l -> hook.hook(ClassHook.unhook(l));
@@ -55,25 +38,7 @@ public class EventListenerHook {
             mutator = l -> Hook.unhook(l);
         }
 
-        synchronized (handlerlist) {
-            for (List<RegisteredListener> list : map.values()) {
-                ListIterator<RegisteredListener> iter = list.listIterator();
-                while (iter.hasNext()) {
-                    iter.set(mutator.apply(iter.next()));
-                }
-            }
-
-            try {
-                Field f = HandlerList.class.getDeclaredField("handlers");
-                boolean wasAccessible = f.isAccessible();
-                f.setAccessible(true);
-                f.set(handlerlist, null);
-                f.setAccessible(wasAccessible);
-            } catch (Throwable t) {
-                throw new RuntimeException("Failed to modify HandlerList", t);
-            }
-        }
-
+        handlerlist.replaceAll(mutator);
         handlerlist.bake();
     }
 

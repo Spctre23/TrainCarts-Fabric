@@ -8,14 +8,13 @@ import com.bergerkiller.bukkit.common.wrappers.BlockData;
 import com.bergerkiller.bukkit.tc.TCConfig;
 import com.bergerkiller.bukkit.tc.TrainCarts;
 import com.sk89q.worldedit.WorldEdit;
-import com.sk89q.worldedit.bukkit.BukkitAdapter;
 import com.sk89q.worldedit.extent.clipboard.Clipboard;
 import com.sk89q.worldedit.extent.clipboard.io.ClipboardFormat;
 import com.sk89q.worldedit.extent.clipboard.io.ClipboardFormats;
 import com.sk89q.worldedit.extent.clipboard.io.ClipboardReader;
 import com.sk89q.worldedit.math.BlockVector3;
-import org.bukkit.Bukkit;
-import org.bukkit.plugin.Plugin;
+import net.fabricmc.loader.api.FabricLoader;
+import org.bukkit.craftbukkit.block.data.CraftBlockData;
 
 import java.nio.file.Files;
 import java.nio.file.InvalidPathException;
@@ -69,7 +68,7 @@ public class WorldEditSchematicLoader implements LibraryComponent {
 
         // If the WorldEdit plugin wasn't even loaded (before us), don't allow anyone
         // to even being reading schematics
-        this.isShuttingDown = (Bukkit.getPluginManager().getPlugin("WorldEdit") == null);
+        this.isShuttingDown = !FabricLoader.getInstance().isModLoaded("worldedit");
     }
 
     /**
@@ -94,8 +93,7 @@ public class WorldEditSchematicLoader implements LibraryComponent {
             unloadAllCurrentSchematics();
             return;
         }
-        Plugin worldEdit = Bukkit.getPluginManager().getPlugin("WorldEdit");
-        if (worldEdit == null || !worldEdit.isEnabled()) {
+        if (!FabricLoader.getInstance().isModLoaded("worldedit")) {
             isShuttingDown = true;
             unloadAllCurrentSchematics();
             return;
@@ -657,8 +655,8 @@ public class WorldEditSchematicLoader implements LibraryComponent {
                     BlockIterator iter = new BlockIterator(loadedSchematic.dimensions);
                     int checkReadersCounter = 0;
                     while (!iter.done) {
-                        BlockData blockData = BlockData.fromBukkit(BukkitAdapter.adapt(
-                                clipboard.getBlock(min.add(iter.x, iter.y, iter.z))));
+                        BlockData blockData = BlockData.fromBukkit(CraftBlockData.fromString(
+                                clipboard.getBlock(min.add(iter.x, iter.y, iter.z)).getAsString()));
                         loadedSchematic.blockData[iter.index] = blockData;
                         iter.advance();
 

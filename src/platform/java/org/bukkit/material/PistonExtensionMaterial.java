@@ -1,0 +1,15 @@
+package org.bukkit.material;
+
+import org.bukkit.Material;
+import org.bukkit.block.BlockFace;
+
+public class PistonExtensionMaterial extends AttachedData {
+    public PistonExtensionMaterial(Material type, byte data) {
+        super(type, data, 0x7, BlockFace.DOWN, BlockFace.UP, BlockFace.NORTH, BlockFace.SOUTH, BlockFace.WEST, BlockFace.EAST);
+    }
+
+    @Override
+    public PistonExtensionMaterial clone() {
+        return (PistonExtensionMaterial) super.clone();
+    }
+}

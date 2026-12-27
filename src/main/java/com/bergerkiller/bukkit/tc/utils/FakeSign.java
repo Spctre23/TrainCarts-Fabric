@@ -12,8 +12,6 @@ import org.bukkit.DyeColor;
 import org.bukkit.block.Block;
 import org.bukkit.block.BlockState;
 import org.bukkit.block.Sign;
-import org.bukkit.persistence.PersistentDataContainer;
-import org.bukkit.persistence.PersistentDataHolder;
 
 import com.bergerkiller.bukkit.common.bases.BlockStateBase;
 import org.objectweb.asm.*;
@@ -143,43 +141,6 @@ public abstract class FakeSign extends BlockStateBase implements Sign {
     @Deprecated
     public void setLine(int index, String text) {
         handler.setFrontLine(index, text);
-    }
-
-    @Override
-    public PersistentDataContainer getPersistentDataContainer() {
-        BlockState state = this.getBlock().getState();
-        if (state instanceof PersistentDataHolder) {
-            return ((PersistentDataHolder) state).getPersistentDataContainer();
-        } else {
-            return null;
-        }
-    }
-
-    @Override
-    public boolean isEditable() {
-        return false;
-    }
-
-    @Override
-    public void setEditable(boolean editable) {
-    }
-
-    @Override
-    public DyeColor getColor() {
-        return null;
-    }
-
-    @Override
-    public void setColor(DyeColor arg0) {
-    }
-
-    @Override
-    public boolean isGlowingText() {
-        return false;
-    }
-
-    @Override
-    public void setGlowingText(boolean arg0) {
     }
 
     @Override

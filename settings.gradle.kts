@@ -1,5 +1,9 @@
-rootProject.name = "TrainCarts"
+pluginManagement {
+    repositories {
+        maven("https://maven.fabricmc.net/") { name = "Fabric" }
+        mavenCentral()
+        gradlePluginPortal()
+    }
+}
 
-include(":libs:multiverse-portal-provider-legacy")
-include(":libs:multiverse-portal-provider")
-include(":libs:myworlds-portal-provider")
+rootProject.name = "TrainCarts"

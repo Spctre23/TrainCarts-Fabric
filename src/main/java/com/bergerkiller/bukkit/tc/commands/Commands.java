@@ -201,6 +201,7 @@ public class Commands {
             return new AccelerationParser(greedy);
         });
 
+        cloud.parse(com.bergerkiller.bukkit.tc.fabric.command.ItemStackParser.itemStackParser());
         cloud.parse(DirectionParser.directionParser());
         cloud.parse(ChunkLoadOptionsModeParser.chunkLoadOptionsModeParser());
         cloud.parse(TrainNameFormatParser.trainNameFormatParser());

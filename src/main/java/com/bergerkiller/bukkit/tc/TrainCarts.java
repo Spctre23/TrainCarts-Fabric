@@ -15,14 +15,8 @@ import com.bergerkiller.bukkit.common.internal.legacy.MaterialsByName;
 import com.bergerkiller.bukkit.common.inventory.ItemParser;
 import com.bergerkiller.bukkit.common.metrics.Metrics;
 import com.bergerkiller.bukkit.common.protocol.PacketListener;
-import com.bergerkiller.bukkit.common.softdependency.SoftServiceDependency;
 import com.bergerkiller.bukkit.common.utils.*;
 import com.bergerkiller.bukkit.common.wrappers.BlockData;
-import com.bergerkiller.bukkit.neznamytabnametaghider.TabNameTagHider;
-import com.bergerkiller.bukkit.neznamytabnametaghider.TabNameTagHiderDependency;
-import com.bergerkiller.bukkit.sl.API.Variables;
-import com.bergerkiller.bukkit.common.softdependency.SoftDependency;
-import com.bergerkiller.bukkit.sl.API.events.SignVariablesDetectEvent;
 import com.bergerkiller.bukkit.tc.actions.Action;
 import com.bergerkiller.bukkit.tc.actions.registry.ActionRegistry;
 import com.bergerkiller.bukkit.tc.attachments.FakePlayerSpawner;
@@ -83,7 +77,7 @@ import com.bergerkiller.generated.net.minecraft.world.item.ItemHandle;
 import com.bergerkiller.mountiplex.conversion.Conversion;
 
 import me.m56738.smoothcoasters.api.SmoothCoastersAPI;
-import net.milkbowl.vault.economy.Economy;
+import com.bergerkiller.bukkit.tc.utils.Economy;
 import org.bukkit.Bukkit;
 import org.bukkit.Chunk;
 import org.bukkit.Material;
@@ -103,6 +97,7 @@ import org.bukkit.plugin.java.JavaPlugin;
 
 import java.io.File;
 import java.util.*;
+import java.util.function.BiFunction;
 import java.util.logging.Level;
 import java.util.stream.Collectors;
 
@@ -153,129 +148,9 @@ public class TrainCarts extends PluginBase {
      * Optional dependencies of TrainCarts
      * =================================== */
 
-    private final SoftDependency<TabNameTagHider> tabNameTagHider = new TabNameTagHiderDependency(this) {
-        @Override
-        protected void onEnable() {
-            getLogger().info("Neznamy TAB plugin detected! Seats with nametag hidden will also hide TAB nametags.");
-        }
-    };
-    private final SoftDependency<Plugin> signLink = new SoftDependency<Plugin>(this, "SignLink") {
-        private Task signtask;
-        private Listener variableSuppressionListener = null;
-
-        @Override
-        protected Plugin initialize(Plugin plugin) {
-            return plugin;
-        }
-
-        @Override
-        protected void onEnable() {
-            log(Level.INFO, "SignLink detected, support for arrival signs added!");
-            Task.stop(signtask);
-            signtask = new Task(TrainCarts.this) {
-                public void run() {
-                    ArrivalSigns.updateAll();
-                }
-            };
-            signtask.start(0, 10);
-
-            // If SignLink supports it, add a variable detection event handler that suppresses detection
-            // inside TrainCarts ([train]/[cart]) signs. This is primarily to make the spawn sign % chance
-            // logic behave properly.
-            boolean hasEvent = false;
-            try {
-                Class.forName("com.bergerkiller.bukkit.sl.API.events.SignVariablesDetectEvent");
-                hasEvent = true;
-            } catch (Throwable t) {}
-            if (hasEvent) {
-                variableSuppressionListener = createVariableSuppressionListener();
-                TrainCarts.this.register(variableSuppressionListener);
-            }
-        }
-
-        private Listener createVariableSuppressionListener() {
-            return new Listener() {
-                @EventHandler(priority = EventPriority.LOWEST, ignoreCancelled = true)
-                public void onSignVariablesDetected(SignVariablesDetectEvent event) {
-                    if (SignActionHeader.parse(event.getLine(0)).isValid()) {
-                        event.setCancelled(true);
-                    }
-                }
-            };
-        }
-
-        @Override
-        protected void onDisable() {
-            Task.stop(signtask);
-            signtask = null;
-            if (variableSuppressionListener != null) {
-                CommonUtil.unregisterListener(variableSuppressionListener);
-                variableSuppressionListener = null;
-            }
-        }
-    };
-    private final SoftDependency<Plugin> lightAPI = SoftDependency.build(this, "LightAPI")
-            .withInitializer(p -> p)
-            .whenEnable(p -> {
-                log(Level.INFO, "LightAPI detected, the Light attachment is now available");
-                AttachmentTypeRegistry.instance().register(CartAttachmentLight.TYPE);
-            })
-            .whenDisable(p -> AttachmentTypeRegistry.instance().unregister(CartAttachmentLight.TYPE))
-            .create();
-    private final SoftDependency<com.bergerkiller.bukkit.tc.portals.PortalProvider> myWorldsPortalProvider = SoftDependency.build(this, "My_Worlds")
-            .withInitializer(p -> {
-                try {
-                    Class<?> cls = Class.forName("com.bergerkiller.bukkit.tc.portals.plugins.MyWorldsPortalsProvider");
-                    return com.bergerkiller.bukkit.tc.portals.PortalProvider.class.cast(
-                            cls.getConstructor(TrainCarts.class, org.bukkit.plugin.Plugin.class)
-                                    .newInstance(TrainCarts.this, p)
-                    );
-                } catch (Throwable t) {
-                    // Log the full stack trace to help diagnose startup issues
-                    getLogger().log(Level.WARNING, "My_Worlds portal integration not available", t);
-                    return null;
-                }
-            })
-            .whenEnable(s -> { if (s.get() != null) TCPortalManager.addPortalSupport(s.name(), s.get()); })
-            .whenDisable(s -> { if (s.get() != null) TCPortalManager.removePortalSupport(s.name()); })
-            .create();
-    private final SoftDependency<com.bergerkiller.bukkit.tc.portals.PortalProvider> multiversePortalProvider = SoftDependency.build(this, "Multiverse-Portals")
-            .withInitializer(p -> {
-                try {
-                    // The implementation lives in the :multiverse-provider subproject and may not be present at runtime
-                    Class<?> cls;
-                    if (p.getClass().getName().equals("com.onarandombox.MultiversePortals.MultiversePortals")) {
-                        // Older versions of multiverse-portals, use the legacy provider
-                        cls = Class.forName("com.bergerkiller.bukkit.tc.portals.plugins.MultiversePortalsLegacyProvider");
-                    } else {
-                        // Newer versions of multiverse-portals, use the newer provider
-                        cls = Class.forName("com.bergerkiller.bukkit.tc.portals.plugins.MultiversePortalsProvider");
-                    }
-
-                    return com.bergerkiller.bukkit.tc.portals.PortalProvider.class.cast(
-                            cls.getConstructor(TrainCarts.class, org.bukkit.plugin.Plugin.class)
-                               .newInstance(TrainCarts.this, p)
-                    );
-                } catch (Throwable t) {
-                    // Log the full stack trace to help diagnose startup issues
-                    getLogger().log(Level.WARNING, "Multiverse-Portals integration not available", t);
-                    return null;
-                }
-            })
-            .whenEnable(s -> { if (s.get() != null) TCPortalManager.addPortalSupport(s.name(), s.get()); })
-            .whenDisable(s -> { if (s.get() != null) TCPortalManager.removePortalSupport(s.name()); })
-            .create();
-    private final SoftServiceDependency<Economy> vaultEconomy = new SoftServiceDependency<Economy>(this, "net.milkbowl.vault.economy.Economy") {
-        @Override
-        protected Economy initialize(Object service) throws Error, Exception {
-            return Economy.class.cast(service);
-        }
-
-        @Override
-        protected void onEnable() {
-            log(Level.INFO, "Support for Economy plugin '" + getServicePlugin().getName() + "' enabled");
-        }
-    };
+    // Can be set by other mods
+    private Economy economy = null;
+    private BiFunction<Player, String, String> messageFormatter = null;
 
     /**
      * Gets the property registry which tracks all train and cart properties
@@ -470,18 +345,6 @@ public class TrainCarts extends PluginBase {
     }
 
     /**
-     * Gets a TAB plugin custom nametag hider. This is used when the TAB plugin is installed
-     * to hide the armorstand-supported custom name while players are in a seat marked no-nametag.
-     *
-     * @param player
-     * @return Tab name tag hider if supported, null if the plugin isn't active or name
-     *         can't be hidden
-     */
-    public TabNameTagHider.TabPlayerNameTagHider getTabNameHider(Player player) {
-        return tabNameTagHider.get().get(player);
-    }
-
-    /**
      * Gets the resource pack model list. This provides information about the current resource
      * pack loaded by TrainCarts, and has methods to display this to a Player.
      *
@@ -604,20 +467,35 @@ public class TrainCarts extends PluginBase {
     }
 
     /**
-     * Gets the Economy manager
+     * Gets the Economy manager. There is none unless another mod sets it.
      *
-     * @return
+     * @return economy, or null if not available
      */
     public Economy getEconomy() {
-        return vaultEconomy.get();
+        return economy;
+    }
+
+    /**
+     * Sets the Economy manager, which is used by the ticket signs and commands
+     *
+     * @param economy Economy to use, null to use none
+     */
+    public void setEconomy(Economy economy) {
+        this.economy = economy;
+    }
+
+    /**
+     * Sets a function that changes the messages sent to players, such as by announce signs. Can be used by
+     * other mods to fill in player-specific text variables.
+     *
+     * @param formatter Called with the player and message, returns the message to send. Null to disable.
+     */
+    public void setMessageFormatter(BiFunction<Player, String, String> formatter) {
+        this.messageFormatter = formatter;
     }
 
     public SmoothCoastersAPI getSmoothCoastersAPI() {
         return smoothCoastersAPI;
-    }
-
-    public boolean isSignLinkEnabled() {
-        return signLink.isEnabled();
     }
 
     public static boolean canBreak(Material type) {
@@ -631,7 +509,7 @@ public class TrainCarts extends PluginBase {
      * @return currency text
      */
     public static String getCurrencyText(double value) {
-        Economy econ = TrainCarts.plugin.vaultEconomy.get();
+        Economy econ = TrainCarts.plugin.economy;
         if (econ != null) {
             return econ.format(value);
         }
@@ -655,19 +533,9 @@ public class TrainCarts extends PluginBase {
      * @param text   to send
      */
     public static void sendMessage(Player player, String text) {
-        if (TrainCarts.plugin.isSignLinkEnabled()) {
-            //TODO: SignLink 1.16.5-v1 supports far more functionality, such as escaping using %% and
-            //      filtering out variable names with spaces in them. This code doesn't do that.
-            //      Improvements could definitely be made.
-            int startindex, endindex = 0;
-            while ((startindex = text.indexOf('%', endindex)) != -1 && (endindex = text.indexOf('%', startindex + 1)) != -1) {
-                String varname = text.substring(startindex + 1, endindex);
-                String value = varname.isEmpty() ? "%" : Variables.get(varname).get(player.getName());
-                text = text.substring(0, startindex) + value + text.substring(endindex + 1);
-
-                // Search from beyond this point to avoid infinite loops if value contains %-characters
-                endindex = startindex + value.length();
-            }
+        BiFunction<Player, String, String> formatter = TrainCarts.plugin.messageFormatter;
+        if (formatter != null) {
+            text = formatter.apply(player, text);
         }
         player.sendMessage(text);
     }
@@ -909,7 +777,6 @@ public class TrainCarts extends PluginBase {
         // Ensure dependencies are loaded in at this point, they must be available when
         // trains load in. There might be some dependencies we want to skip, in that case,
         // add detect() calls per field instead of using the helper detectAll().
-        SoftDependency.detectAll(this);
 
         //update max item stack
         if (TCConfig.maxMinecartStackSize != 1) {
