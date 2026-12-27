@@ -7,7 +7,7 @@
 Trains in Minecraft! Automated metro networks, rollercoasters, gondolas, ski-lifts or amusement park rides. TrainCarts does it all with support for custom models, animations, automation with signs and a large API that supports add-ons that can do even more!
 
 <!-- rewrite modrinth https://www.spigotmc.org/resources/bkcommonlib.39590/ https://modrinth.com/plugin/bkcommonlib -->
-### **This is the Fabric version of TrainCarts: a server-side only mod for Minecraft 26.3**
+### **Unofficial fabric port of TrainCarts, for Minecraft 26.3**
 BKCommonLib is included. Players can join with an unmodified client.
 
 #### Installation
