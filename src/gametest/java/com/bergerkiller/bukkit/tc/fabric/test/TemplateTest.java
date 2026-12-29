@@ -13,10 +13,13 @@ import com.bergerkiller.bukkit.common.Common;
 import com.bergerkiller.bukkit.common.bases.IntVector3;
 import com.bergerkiller.bukkit.common.protocol.CommonPacket;
 import com.bergerkiller.bukkit.common.protocol.PacketBlockStateChangeListener;
+import com.bergerkiller.bukkit.common.wrappers.ChatText;
 import com.bergerkiller.mountiplex.reflection.declarations.Template;
 import net.fabricmc.fabric.api.gametest.v1.GameTest;
+import net.minecraft.ChatFormatting;
 import net.minecraft.core.BlockPos;
 import net.minecraft.gametest.framework.GameTestHelper;
+import net.minecraft.network.chat.Component;
 import net.minecraft.network.protocol.game.ClientboundLevelChunkWithLightPacket;
 import net.minecraft.server.level.ServerLevel;
 import net.minecraft.world.level.ChunkPos;
@@ -48,6 +51,15 @@ public class TemplateTest {
             }
         }
         helper.assertTrue(failed.isEmpty(), "Templates that failed to initialize: " + failed);
+        helper.succeed();
+    }
+
+    /** Signs of other mods can have colors */
+    @GameTest
+    public void styledTextIsRead(GameTestHelper helper) {
+        Component text = Component.literal("a").withStyle(ChatFormatting.RED).append(Component.literal("b").withStyle(ChatFormatting.BLUE));
+        String message = ChatText.fromComponent(text).getMessage();
+        helper.assertTrue(message.equals("\u00a7ca\u00a79b"), "Colors must be read, got " + message);
         helper.succeed();
     }
 
